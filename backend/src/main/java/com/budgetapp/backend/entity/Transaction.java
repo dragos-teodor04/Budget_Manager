@@ -1,5 +1,7 @@
 package com.budgetapp.backend.entity;
 
+import com.budgetapp.backend.enums.Category;
+import com.budgetapp.backend.enums.TransactionType;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -31,11 +33,12 @@ public class Transaction {
 
     @NotNull
     @Column(name = "type", nullable = false, length = 50)
-    private String type;
+    private TransactionType type;
 
     @NotNull
     @Column(name = "category", nullable = false, length = 100)
-    private String category;
+    @Enumerated(EnumType.STRING)
+    private Category category;
 
     @Size(max = 255)
     @Column(name = "description")
@@ -73,19 +76,19 @@ public class Transaction {
         this.amount = amount;
     }
 
-    public String getType() {
+    public TransactionType getType() {
         return type;
     }
 
-    public void setType(String type) {
+    public void setType(TransactionType type) {
         this.type = type;
     }
 
-    public String getCategory() {
+    public Category getCategory() {
         return category;
     }
 
-    public void setCategory(String category) {
+    public void setCategory(Category category) {
         this.category = category;
     }
 

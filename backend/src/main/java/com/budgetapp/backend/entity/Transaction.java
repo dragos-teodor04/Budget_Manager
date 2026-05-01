@@ -33,6 +33,7 @@ public class Transaction {
 
     @NotNull
     @Column(name = "type", nullable = false, length = 50)
+    @Enumerated(EnumType.STRING)
     private TransactionType type;
 
     @NotNull

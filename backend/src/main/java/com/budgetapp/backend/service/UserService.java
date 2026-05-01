@@ -3,6 +3,7 @@ package com.budgetapp.backend.service;
 import com.budgetapp.backend.dto.request.LoginRequest;
 import com.budgetapp.backend.dto.request.RegisterRequest;
 import com.budgetapp.backend.dto.response.AuthResponse;
+import com.budgetapp.backend.dto.response.UserResponse;
 import com.budgetapp.backend.entity.User;
 import com.budgetapp.backend.repository.UserRepository;
 import com.budgetapp.backend.security.JwtUtil;
@@ -44,5 +45,11 @@ public class UserService {
 
         String token = jwtUtil.generateToken(user.getEmail());
         return new AuthResponse(token);
+    }
+
+    public UserResponse getUserProfile(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        return new UserResponse(user.getId(), user.getFullName(), user.getEmail());
     }
 }

@@ -1,0 +1,14 @@
+<div class="login-container">
+  <h2>Login</h2>
+  <form (ngSubmit)="onLogin()">
+    <input type="email" placeholder="Email" [(ngModel)]="email" name="email" />
+    <input type="password" placeholder="Password" [(ngModel)]="password" name="password" />
+    <button type="submit" [disabled]="loading()">
+      {{ loading() ? 'Se încarcă...' : 'Login' }}
+    </button>
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+  </form>
+  <a routerLink="/register">Nu ai cont? Înregistrează-te</a>
+</div>

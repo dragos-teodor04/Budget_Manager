@@ -1,5 +1,6 @@
 <div class="register-container">
-  <h2>Register</h2>
+  <app-header/>
+  <h2>Înregistrare</h2>
   <form (ngSubmit)="onRegister()">
     <input type="text" placeholder="Nume Complet" [(ngModel)]="fullName" name="fullName"/>
     <input type="email" placeholder="Email" [(ngModel)]="email" name="email" />

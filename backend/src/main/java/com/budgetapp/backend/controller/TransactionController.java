@@ -40,9 +40,15 @@ public class TransactionController {
         return ResponseEntity.ok(transactionService.getTransactionsByUser(resolveUserId()));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<TransactionResponse> update(@PathVariable Integer id,
+                                                      @Valid @RequestBody TransactionRequest request) {
+        return ResponseEntity.ok(transactionService.updateTransaction(id, resolveUserId(), request));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Integer id) {
-        transactionService.deleteTransaction(id);
+        transactionService.deleteTransaction(id, resolveUserId());
         return ResponseEntity.noContent().build();
     }
 }

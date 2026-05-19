@@ -59,7 +59,32 @@ public class TransactionService {
                 .toList();
     }
 
-    public void deleteTransaction(Integer transactionId) {
-        transactionRepository.deleteById(transactionId);
+    public TransactionResponse updateTransaction(Integer transactionId, Integer userId, TransactionRequest request) {
+        Transaction transaction = transactionRepository.findByIdAndUserId(transactionId, userId)
+                .orElseThrow(() -> new RuntimeException("Transaction not found"));
+
+        transaction.setAmount(request.getAmount());
+        transaction.setType(request.getType());
+        transaction.setCategory(request.getCategory());
+        transaction.setDescription(request.getDescription());
+        transaction.setTransactionDate(request.getTransactionDate());
+
+        transactionRepository.save(transaction);
+
+        return new TransactionResponse(
+                transaction.getId(),
+                transaction.getAmount(),
+                transaction.getType(),
+                transaction.getCategory(),
+                transaction.getDescription(),
+                transaction.getTransactionDate(),
+                transaction.getCreatedAt()
+        );
+    }
+
+    public void deleteTransaction(Integer transactionId, Integer userId) {
+        Transaction transaction = transactionRepository.findByIdAndUserId(transactionId, userId)
+                .orElseThrow(() -> new RuntimeException("Transaction not found"));
+        transactionRepository.delete(transaction);
     }
 }

@@ -1,0 +1,87 @@
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
+import { TransactionResponse } from '../models/transaction.model';
+import { TransactionService } from '../services/transaction.service';
+import { Sidebar } from "../shared/sidebar/sidebar";
+
+@Component({
+  selector: 'app-transactions',
+  imports: [FormsModule, Sidebar],
+  templateUrl: './transactions.html',
+  styleUrl: './transactions.scss',
+})
+export class Transactions implements OnInit {
+  private readonly service = inject(TransactionService);
+
+  startDate = this.firstDayOfMonth();
+  endDate = this.lastDayOfMonth();
+
+  readonly pageSize = 10;
+  transactions = signal<TransactionResponse[]>([]);
+  currentPage = signal(0);
+  loading = signal(false);
+  error = signal('');
+
+  pagedTransactions = computed(() => {
+    const start = this.currentPage() * this.pageSize;
+    return this.transactions().slice(start, start + this.pageSize);
+  });
+
+  totalPages = computed(() =>
+    Math.ceil(this.transactions().length / this.pageSize)
+  );
+
+  ngOnInit(): void {
+    this.loadTransactions();
+  }
+
+  async loadTransactions(): Promise<void> {
+    this.loading.set(true);
+    this.error.set('');
+    try {
+      const data = await firstValueFrom(this.service.getFiltered(this.startDate, this.endDate));
+      this.transactions.set(data);
+      this.currentPage.set(0);
+    } catch {
+      this.error.set('Eroare la incarcarea tranzactiilor.');
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  applyFilter(): void {
+    this.loadTransactions();
+  }
+
+  async downloadCsv(): Promise<void> {
+    const blob = await firstValueFrom(this.service.exportCsv(this.startDate, this.endDate));
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'transactions.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  prevPage(): void {
+    if (this.currentPage() > 0) this.currentPage.update(p => p - 1);
+  }
+
+  nextPage(): void {
+    if (this.currentPage() < this.totalPages() - 1) this.currentPage.update(p => p + 1);
+  }
+
+  private firstDayOfMonth(): string {
+    const d = new Date();
+    d.setDate(1);
+    return d.toISOString().split('T')[0];
+  }
+
+  private lastDayOfMonth(): string {
+    const d = new Date();
+    d.setMonth(d.getMonth() + 1);
+    d.setDate(0);
+    return d.toISOString().split('T')[0];
+  }
+}

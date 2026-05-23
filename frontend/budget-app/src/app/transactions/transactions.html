@@ -1,0 +1,84 @@
+<div class="page-wrapper">
+
+  <app-sidebar />
+
+  <main class="main-content">
+    <div class="transactions-container">
+
+      <div class="page-header">
+        <h1 class="page-title">Istoricul Tranzactiilor</h1>
+      </div>
+
+      <div class="toolbar">
+        <span class="toolbar-label">Perioada</span>
+        <input type="date" [(ngModel)]="startDate" />
+        <span class="toolbar-sep">—</span>
+        <input type="date" [(ngModel)]="endDate" />
+        <div class="toolbar-actions">
+          <button class="btn btn-primary" (click)="applyFilter()">Aplica filtru</button>
+          <button class="btn btn-outline" (click)="downloadCsv()">&#8595; Export CSV</button>
+        </div>
+      </div>
+
+      @if (loading()) {
+        <div class="status-bar loading">Se incarca...</div>
+      }
+
+      @if (error()) {
+        <div class="status-bar error">{{ error() }}</div>
+      }
+
+      @if (!loading()) {
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Tip</th>
+                <th>Categorie</th>
+                <th class="col-amount">Suma</th>
+                <th>Descriere</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of pagedTransactions(); track t.id) {
+                <tr>
+                  <td class="col-date">{{ t.transactionDate }}</td>
+                  <td>
+                    <span class="badge"
+                          [class.badge-income]="t.type === 'INCOME'"
+                          [class.badge-expense]="t.type === 'EXPENSE'">
+                      {{ t.type === 'INCOME' ? 'Venit' : 'Cheltuiala' }}
+                    </span>
+                  </td>
+                  <td>{{ t.category }}</td>
+                  <td class="col-amount"
+                      [class.income]="t.type === 'INCOME'"
+                      [class.expense]="t.type === 'EXPENSE'">
+                    {{ t.type === 'INCOME' ? '+' : '-' }}{{ t.amount }} RON
+                  </td>
+                  <td class="col-desc">{{ t.description || '—' }}</td>
+                </tr>
+              }
+              @empty {
+                <tr>
+                  <td colspan="5" class="empty">Nicio tranzactie gasita pentru perioada selectata.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (totalPages() > 1) {
+          <div class="pagination">
+            <button (click)="prevPage()" [disabled]="currentPage() === 0">&#8592;</button>
+            <span class="page-info">{{ currentPage() + 1 }} / {{ totalPages() }}</span>
+            <button (click)="nextPage()" [disabled]="currentPage() === totalPages() - 1">&#8594;</button>
+          </div>
+        }
+      }
+
+    </div>
+  </main>
+
+</div>

@@ -1,0 +1,19 @@
+<div class="brand">
+  <img src="assets/budget_manager_logo_v4.svg" alt="logo" class="logo" />
+  <span class="app-name">Budget Manager</span>
+</div>
+
+<nav>
+  <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+  <a routerLink="/transactions" routerLinkActive="active">Tranzactii</a>
+</nav>
+
+<button class="btn-add" disabled>
+  + Adauga tranzactie
+</button>
+
+<div class="spacer"></div>
+
+<button class="btn-logout" (click)="logout()">
+  Logout
+</button>

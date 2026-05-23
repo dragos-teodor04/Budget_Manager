@@ -5,6 +5,7 @@ public enum Category {
     TRANSPORT,
     HOUSING,
     UTILITIES,
+    SHOPPING,
     ENTERTAINMENT,
     HEALTH,
     EDUCATION,

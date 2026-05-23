@@ -1,0 +1,111 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
+
+$bg:         #f1f5f9;
+$surface:    #ffffff;
+$border:     #e2e8f0;
+$text:       #0f172a;
+$text-muted: #64748b;
+$navy:       #0f172a;
+$expense:    #dc2626;
+
+:host {
+  position: sticky;
+  top: 0;
+  flex-shrink: 0;
+  width: 240px;
+  height: 100vh;
+  background: $surface;
+  border-right: 1px solid $border;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1rem;
+  font-family: 'DM Sans', sans-serif;
+  gap: 0.25rem;
+  z-index: 100;
+  box-sizing: border-box;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem 1.25rem;
+  border-bottom: 1px solid $border;
+  margin-bottom: 0.5rem;
+
+  .logo {
+    width: 32px;
+    height: 32px;
+  }
+
+  .app-name {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: $text;
+    letter-spacing: -0.02em;
+  }
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  a {
+    display: block;
+    padding: 0.6rem 0.875rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: $text-muted;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s;
+
+    &:hover {
+      background: $bg;
+      color: $text;
+    }
+
+    &.active {
+      background: $bg;
+      color: $navy;
+      font-weight: 600;
+    }
+  }
+}
+
+.btn-add {
+  margin-top: 0.75rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.6rem 1rem;
+  background: $navy;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.btn-logout {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.65rem 0.875rem;
+  background: $bg;
+  color: $expense;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+
+  &:hover {
+    background: #fef2f2;
+    border-color: #fca5a5;
+  }
+}

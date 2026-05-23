@@ -4,12 +4,16 @@ import com.budgetapp.backend.dto.request.TransactionRequest;
 import com.budgetapp.backend.dto.response.TransactionResponse;
 import com.budgetapp.backend.entity.Transaction;
 import com.budgetapp.backend.entity.User;
+import com.budgetapp.backend.enums.Category;
+import com.budgetapp.backend.enums.TransactionType;
 import com.budgetapp.backend.repository.TransactionRepository;
 import com.budgetapp.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -47,15 +51,7 @@ public class TransactionService {
 
     public List<TransactionResponse> getTransactionsByUser(Integer userId) {
         return transactionRepository.findByUserId(userId).stream()
-                .map(t -> new TransactionResponse(
-                        t.getId(),
-                        t.getAmount(),
-                        t.getType(),
-                        t.getCategory(),
-                        t.getDescription(),
-                        t.getTransactionDate(),
-                        t.getCreatedAt()
-                ))
+            .map(t -> toResponse(t))
                 .toList();
     }
 
@@ -71,20 +67,53 @@ public class TransactionService {
 
         transactionRepository.save(transaction);
 
-        return new TransactionResponse(
-                transaction.getId(),
-                transaction.getAmount(),
-                transaction.getType(),
-                transaction.getCategory(),
-                transaction.getDescription(),
-                transaction.getTransactionDate(),
-                transaction.getCreatedAt()
-        );
+        return toResponse(transaction);
+    }
+
+    public List<TransactionResponse> filterTransactions(Integer userId, LocalDate startDate, LocalDate endDate, TransactionType type, Category category) {
+        return transactionRepository.findByFilter(userId, startDate, endDate, type, category)
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     public void deleteTransaction(Integer transactionId, Integer userId) {
         Transaction transaction = transactionRepository.findByIdAndUserId(transactionId, userId)
                 .orElseThrow(() -> new RuntimeException("Transaction not found"));
         transactionRepository.delete(transaction);
+    }
+
+    public byte[] exportToCsv(Integer userId, LocalDate startDate, LocalDate endDate) {
+        List<Transaction> transactions = transactionRepository.findByFilter(userId, startDate, endDate, null, null);
+
+        StringBuilder sb = new StringBuilder("Data,Tip,Categorie,Suma,Descriere\n");
+        for (Transaction t : transactions) {
+            sb.append(t.getTransactionDate()).append(",")
+              .append(t.getType()).append(",")
+              .append(t.getCategory()).append(",")
+              .append(t.getAmount()).append(",")
+              .append(escapeCsv(t.getDescription())).append("\n");
+        }
+
+        return sb.toString().getBytes(StandardCharsets.UTF_8);
+    }
+
+    private String escapeCsv(String value) {
+        if (value == null) return "";
+        if (value.contains(",") || value.contains("\"") || value.contains("\n")) {
+            return "\"" + value.replace("\"", "\"\"") + "\"";
+        }
+        return value;
+    }
+
+    private TransactionResponse toResponse(Transaction t){
+        return new TransactionResponse(
+                t.getId(),
+                t.getAmount(),
+                t.getType(),
+                t.getCategory(),
+                t.getDescription(),
+                t.getTransactionDate(),
+                t.getCreatedAt());
     }
 }

@@ -38,6 +38,7 @@
                 <th>Categorie</th>
                 <th class="col-amount">Suma</th>
                 <th>Descriere</th>
+                <th>Acțiuni</th>
               </tr>
             </thead>
             <tbody>
@@ -58,11 +59,14 @@
                     {{ t.type === 'INCOME' ? '+' : '-' }}{{ t.amount }} RON
                   </td>
                   <td class="col-desc">{{ t.description || '—' }}</td>
+                  <td class="col-actions">
+                    <button class="btn-action" (click)="modalService.open(t)">Editează</button>
+                  </td>
                 </tr>
               }
               @empty {
                 <tr>
-                  <td colspan="5" class="empty">Nicio tranzactie gasita pentru perioada selectata.</td>
+                  <td colspan="6" class="empty">Nicio tranzactie gasita pentru perioada selectata.</td>
                 </tr>
               }
             </tbody>

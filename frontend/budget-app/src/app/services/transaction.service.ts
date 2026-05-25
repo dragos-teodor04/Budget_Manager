@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
-import { TransactionCategory, TransactionResponse, TransactionType } from "../models/transaction.model";
+import { TransactionCategory, TransactionRequest, TransactionResponse, TransactionType } from "../models/transaction.model";
 
 @Injectable({ providedIn: 'root'})
 export class TransactionService {
@@ -25,5 +25,12 @@ export class TransactionService {
             .set('endDate', endDate);
 
         return this.http.get(`${this.apiUrl}/export`, { params, responseType: 'blob' });
+    }
+    createTransaction(body: TransactionRequest): Observable<TransactionResponse>{
+        return this.http.post<TransactionResponse>(this.apiUrl, body);
+    }
+
+    updateTransaction(id: number, body: TransactionRequest): Observable<TransactionResponse> {
+        return this.http.put<TransactionResponse>(`${this.apiUrl}/${id}`, body);
     }
 }

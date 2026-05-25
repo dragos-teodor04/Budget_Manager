@@ -1,2 +1,5 @@
 <router-outlet/>
 <app-footer/>
+@if (modalService.isOpen()) {
+  <app-add-transaction />
+}

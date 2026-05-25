@@ -1,8 +1,9 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { TransactionResponse } from '../models/transaction.model';
 import { TransactionService } from '../services/transaction.service';
+import { TransactionModalService } from '../services/transaction-modal.service';
 import { Sidebar } from "../shared/sidebar/sidebar";
 
 @Component({
@@ -13,6 +14,15 @@ import { Sidebar } from "../shared/sidebar/sidebar";
 })
 export class Transactions implements OnInit {
   private readonly service = inject(TransactionService);
+  protected readonly modalService = inject(TransactionModalService);
+
+  constructor() {
+    effect(() => {
+      if (this.modalService.savedAt() > 0) {
+        this.loadTransactions();
+      }
+    });
+  }
 
   startDate = this.firstDayOfMonth();
   endDate = this.lastDayOfMonth();

@@ -8,7 +8,7 @@
   <a routerLink="/transactions" routerLinkActive="active">Tranzactii</a>
 </nav>
 
-<button class="btn-add" disabled>
+<button class="btn-add" (click)="modalService.open()">
   + Adauga tranzactie
 </button>
 

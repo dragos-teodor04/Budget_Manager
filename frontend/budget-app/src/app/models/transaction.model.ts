@@ -4,6 +4,7 @@ export type TransactionCategory =
   | 'FOOD'
   | 'TRANSPORT'
   | 'HOUSING'
+  | 'SHOPPING'
   | 'UTILITIES'
   | 'ENTERTAINMENT'
   | 'HEALTH'

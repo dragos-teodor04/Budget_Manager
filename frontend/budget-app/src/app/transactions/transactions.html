@@ -44,19 +44,19 @@
             <tbody>
               @for (t of pagedTransactions(); track t.id) {
                 <tr>
-                  <td class="col-date">{{ t.transactionDate }}</td>
+                  <td class="col-date">{{ t.transactionDate | roDate }}</td>
                   <td>
                     <span class="badge"
                           [class.badge-income]="t.type === 'INCOME'"
                           [class.badge-expense]="t.type === 'EXPENSE'">
-                      {{ t.type === 'INCOME' ? 'Venit' : 'Cheltuiala' }}
+                      {{ t.type === 'INCOME' ? 'Venit' : 'Cheltuială' }}
                     </span>
                   </td>
-                  <td>{{ t.category }}</td>
+                  <td>{{ t.category | categoryLabel }}</td>
                   <td class="col-amount"
                       [class.income]="t.type === 'INCOME'"
                       [class.expense]="t.type === 'EXPENSE'">
-                    {{ t.type === 'INCOME' ? '+' : '-' }}{{ t.amount }} RON
+                    {{ t.type === 'INCOME' ? '+' : '-' }}{{ t.amount | number:'1.2-2' }}<span class="unit">RON</span>
                   </td>
                   <td class="col-desc">{{ t.description || '—' }}</td>
                   <td class="col-actions">

@@ -3,10 +3,11 @@ import { TransactionModalService } from '../services/transaction-modal.service';
 import { TransactionService } from '../services/transaction.service';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TransactionRequest, TransactionType, TransactionCategory } from '../models/transaction.model';
+import { CategoryLabelPipe } from '../pipes/category-label.pipe';
 
 @Component({
   selector: 'app-add-transaction',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, CategoryLabelPipe],
   templateUrl: './add-transaction.html',
   styleUrl: './add-transaction.scss',
 })

@@ -1,14 +1,17 @@
 import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { TransactionResponse } from '../models/transaction.model';
 import { TransactionService } from '../services/transaction.service';
 import { TransactionModalService } from '../services/transaction-modal.service';
 import { Sidebar } from "../shared/sidebar/sidebar";
+import { CategoryLabelPipe } from '../pipes/category-label.pipe';
+import { RoDatePipe } from '../pipes/ro-date.pipe';
 
 @Component({
   selector: 'app-transactions',
-  imports: [FormsModule, Sidebar],
+  imports: [FormsModule, Sidebar, DecimalPipe, CategoryLabelPipe, RoDatePipe],
   templateUrl: './transactions.html',
   styleUrl: './transactions.scss',
 })

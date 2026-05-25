@@ -58,7 +58,7 @@
     font-size: 0.95rem;
     outline: none;
 
-    &:focus { border-color: #6366f1; }
+    &:focus { border-color: #0f172a; }
   }
 }
 
@@ -93,10 +93,10 @@
     padding: 0.5rem 1.25rem;
     border: none;
     border-radius: 8px;
-    background: #6366f1;
+    background: #0f172a;
     color: #fff;
     cursor: pointer;
-    &:hover { background: #4f46e5; }
-    &:disabled { background: #a5b4fc; cursor: not-allowed; }
+    &:hover { background: #1e293b; }
+    &:disabled { background: #94a3b8; cursor: not-allowed; }
   }
 }

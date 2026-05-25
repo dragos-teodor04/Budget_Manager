@@ -1,2 +1,70 @@
-<p>dashboard works!</p>
-<app-sidebar></app-sidebar>
+<div class="page-wrapper">
+
+  <app-sidebar />
+
+  <main class="main-content">
+    <div class="dashboard-container">
+
+      <div class="page-header">
+        <h1 class="page-title">Privire de ansamblu — {{ monthTitle }}</h1>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-card">
+          <span class="kpi-label">Balanță Curentă</span>
+          <span class="kpi-value" [class.positive]="balance() > 0" [class.negative]="balance() < 0">
+            {{ balance() | number:'1.2-2' }}<span class="unit">RON</span>
+          </span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Total Venituri</span>
+          <span class="kpi-value income">+{{ income() | number:'1.2-2' }}<span class="unit">RON</span></span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Total Cheltuieli</span>
+          <span class="kpi-value expense">-{{ expenses() | number:'1.2-2' }}<span class="unit">RON</span></span>
+        </div>
+      </div>
+
+      <div class="main-grid">
+
+        <div class="card chart-card">
+          <h2 class="card-title">Cheltuieli pe categorie</h2>
+          @if (Object.keys(expenseByCategory()).length > 0) {
+            <div class="chart-wrapper">
+              <canvas baseChart
+                      [data]="doughnutData()"
+                      [options]="doughnutOptions"
+                      type="doughnut">
+              </canvas>
+            </div>
+          } @else {
+            <p class="empty-state">Nicio cheltuială în această lună.</p>
+          }
+        </div>
+
+        <div class="card recent-card">
+          <h2 class="card-title">Activitate recentă</h2>
+          @for (t of recentTransactions(); track t.id) {
+            <div class="recent-item">
+              <div class="recent-meta">
+                <span class="recent-category">{{ t.category | categoryLabel }}</span>
+                <span class="recent-date">{{ t.transactionDate | roDate }}</span>
+              </div>
+              <span class="recent-amount"
+                    [class.income]="t.type === 'INCOME'"
+                    [class.expense]="t.type === 'EXPENSE'">
+                {{ t.type === 'INCOME' ? '+' : '-' }}{{ t.amount | number:'1.2-2' }}<span class="unit">RON</span>
+              </span>
+            </div>
+          } @empty {
+            <p class="empty-state">Nicio tranzacție în această lună.</p>
+          }
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+</div>

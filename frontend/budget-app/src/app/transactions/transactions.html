@@ -60,7 +60,23 @@
                   </td>
                   <td class="col-desc">{{ t.description || '—' }}</td>
                   <td class="col-actions">
-                    <button class="btn-action" (click)="modalService.open(t)">Editează</button>
+                    @if (pendingDeleteId() === t.id) {
+                      <span class="delete-confirm">
+                        Sigur?
+                        <button class="btn-action btn-danger" (click)="executeDelete(t.id)">Da</button>
+                        <button class="btn-action" (click)="cancelDelete()">Nu</button>
+                      </span>
+                    } @else {
+                      <div class="action-menu" (click)="$event.stopPropagation()">
+                        <button class="btn-dots" (click)="toggleMenu(t.id)">&#8943;</button>
+                        @if (openMenuId() === t.id) {
+                          <div class="dropdown">
+                            <button class="dropdown-item" (click)="openEdit(t)">Editează</button>
+                            <button class="dropdown-item danger" (click)="confirmDelete(t.id)">Șterge</button>
+                          </div>
+                        }
+                      </div>
+                    }
                   </td>
                 </tr>
               }

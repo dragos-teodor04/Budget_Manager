@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, HostListener, inject, OnInit, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -35,6 +35,8 @@ export class Transactions implements OnInit {
   currentPage = signal(0);
   loading = signal(false);
   error = signal('');
+  pendingDeleteId = signal<number | null>(null);
+  openMenuId = signal<number | null>(null);
 
   pagedTransactions = computed(() => {
     const start = this.currentPage() * this.pageSize;
@@ -75,6 +77,42 @@ export class Transactions implements OnInit {
     a.download = 'transactions.csv';
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  @HostListener('document:click')
+  closeMenu(): void {
+    this.openMenuId.set(null);
+  }
+
+  toggleMenu(id: number): void {
+    this.openMenuId.update(current => current === id ? null : id);
+  }
+
+  openEdit(t: TransactionResponse): void {
+    this.openMenuId.set(null);
+    this.modalService.open(t);
+  }
+
+  confirmDelete(id: number): void {
+    this.openMenuId.set(null);
+    this.pendingDeleteId.set(id);
+  }
+
+  cancelDelete(): void {
+    this.pendingDeleteId.set(null);
+  }
+
+  async executeDelete(id: number): Promise<void> {
+    this.pendingDeleteId.set(null);
+    this.loading.set(true);
+    try {
+      await firstValueFrom(this.service.deleteTransaction(id));
+      await this.loadTransactions();
+    } catch {
+      this.error.set('Eroare la ștergerea tranzacției.');
+    } finally {
+      this.loading.set(false);
+    }
   }
 
   prevPage(): void {

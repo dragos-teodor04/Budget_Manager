@@ -33,4 +33,8 @@ export class TransactionService {
     updateTransaction(id: number, body: TransactionRequest): Observable<TransactionResponse> {
         return this.http.put<TransactionResponse>(`${this.apiUrl}/${id}`, body);
     }
+
+    deleteTransaction(id: number): Observable<void> {
+        return this.http.delete<void>(`${this.apiUrl}/${id}`);
+    }
 }

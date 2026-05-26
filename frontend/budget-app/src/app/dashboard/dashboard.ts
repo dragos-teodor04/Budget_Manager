@@ -25,23 +25,37 @@ export class Dashboard implements OnInit {
   transactions = signal<TransactionResponse[]>([]);
   loading = signal(false);
 
+  monthlyTransactions = computed(() => {
+    const start = this.firstDayOfMonth();
+    const end = this.lastDayOfMonth();
+    return this.transactions().filter(t =>
+      t.transactionDate >= start && t.transactionDate <= end
+    );
+  });
+
+  balance = computed(() => {
+    const all = this.transactions();
+    const income = all.filter(t => t.type === 'INCOME').reduce((s, t) => s + t.amount, 0);
+    const expenses = all.filter(t => t.type === 'EXPENSE').reduce((s, t) => s + t.amount, 0);
+    return income - expenses;
+  });
+
   income = computed(() =>
-    this.transactions().filter(t => t.type === 'INCOME').reduce((s, t) => s + t.amount, 0)
+    this.monthlyTransactions().filter(t => t.type === 'INCOME').reduce((s, t) => s + t.amount, 0)
   );
   expenses = computed(() =>
-    this.transactions().filter(t => t.type === 'EXPENSE').reduce((s, t) => s + t.amount, 0)
+    this.monthlyTransactions().filter(t => t.type === 'EXPENSE').reduce((s, t) => s + t.amount, 0)
   );
-  balance = computed(() => this.income() - this.expenses());
 
   expenseByCategory = computed(() => {
     const map: Record<string, number> = {};
-    this.transactions()
+    this.monthlyTransactions()
       .filter(t => t.type === 'EXPENSE')
       .forEach(t => { map[t.category] = (map[t.category] ?? 0) + t.amount; });
     return map;
   });
 
-  recentTransactions = computed(() => this.transactions().slice(0, 5));
+  recentTransactions = computed(() => this.monthlyTransactions().slice(0, 5));
 
   doughnutData = computed<ChartData<'doughnut'>>(() => ({
     labels: Object.keys(this.expenseByCategory()),
@@ -72,8 +86,9 @@ export class Dashboard implements OnInit {
   private async load(): Promise<void> {
     this.loading.set(true);
     try {
+      const today = new Date().toISOString().split('T')[0];
       const data = await firstValueFrom(
-        this.service.getFiltered(this.firstDayOfMonth(), this.lastDayOfMonth())
+        this.service.getFiltered('2000-01-01', today)
       );
       this.transactions.set(data);
     } finally {

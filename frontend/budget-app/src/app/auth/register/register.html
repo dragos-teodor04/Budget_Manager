@@ -14,7 +14,7 @@
     @if (form.get('password')?.dirty && form.get('password')?.hasError('minlength')) {
       <p class="field-error">Parola trebuie să aibă minim 6 caractere.</p>
     }
-    <button type="submit" [disabled]="loading()">
+    <button type="submit" [disabled]="loading() || form.invalid">
       {{ loading() ? 'Se încarcă...' : 'Register' }}
     </button>
     @if (error()) {

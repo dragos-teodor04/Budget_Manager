@@ -28,7 +28,7 @@
         <select id="category" formControlName="category">
           <option [ngValue]="null" disabled>Selectează categoria</option>
           @for (c of categories; track c) {
-            <option [value]="c">{{ c }}</option>
+            <option [value]="c">{{ c | categoryLabel }}</option>
           }
         </select>
       </div>

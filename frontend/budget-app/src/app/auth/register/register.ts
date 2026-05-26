@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -29,16 +30,24 @@ export class Register {
     this.loading.set(true);
     this.error.set('');
 
-    const { fullName, email, password } = this.form.value;
+    const fullName = (this.form.value.fullName ?? '').trim();
+    const email = (this.form.value.email ?? '').trim();
+    const password = this.form.value.password ?? '';
 
     try {
       const response = await firstValueFrom(
-        this.authService.register({ fullName: fullName!, email: email!, password: password! })
+        this.authService.register({ fullName, email, password })
       );
       this.authService.saveToken(response.token);
       this.router.navigate(['/dashboard']);
-    } catch {
-      this.error.set('A apărut o eroare la înregistrare.');
+    } catch (err) {
+      if (err instanceof HttpErrorResponse && err.status === 0) {
+        this.error.set('Nu te poți conecta la server. Verifică conexiunea.');
+      } else if (err instanceof HttpErrorResponse && typeof err.error === 'string' && err.error.toLowerCase().includes('already')) {
+        this.error.set('Acest email este deja folosit.');
+      } else {
+        this.error.set('A apărut o eroare la înregistrare. Încearcă din nou.');
+      }
     } finally {
       this.loading.set(false);
     }

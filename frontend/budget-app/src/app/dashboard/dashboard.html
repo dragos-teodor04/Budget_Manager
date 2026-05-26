@@ -18,11 +18,11 @@
         </div>
         <div class="kpi-card">
           <span class="kpi-label">Total Venituri</span>
-          <span class="kpi-value income">+{{ income() | number:'1.2-2' }}<span class="unit">RON</span></span>
+          <span class="kpi-value income">{{ income() | number:'1.2-2' }}<span class="unit">RON</span></span>
         </div>
         <div class="kpi-card">
           <span class="kpi-label">Total Cheltuieli</span>
-          <span class="kpi-value expense">-{{ expenses() | number:'1.2-2' }}<span class="unit">RON</span></span>
+          <span class="kpi-value expense">{{ expenses() | number:'1.2-2' }}<span class="unit">RON</span></span>
         </div>
       </div>
 

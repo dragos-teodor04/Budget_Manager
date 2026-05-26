@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
@@ -7,7 +7,7 @@ import { Header } from '../../shared/header/header';
 
 @Component({
   selector: 'app-login',
-  imports: [FormsModule, RouterLink, Header],
+  imports: [ReactiveFormsModule, RouterLink, Header],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })
@@ -15,17 +15,25 @@ export class Login {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
-  email = '';
-  password = '';
+  form = new FormGroup({
+    email: new FormControl('', [Validators.required, Validators.email]),
+    password: new FormControl('', [Validators.required, Validators.minLength(6)]),
+  });
+
   loading = signal(false);
   error = signal('');
 
   async onLogin(): Promise<void> {
+    if (this.form.invalid) return;
     this.loading.set(true);
     this.error.set('');
 
+    const { email, password } = this.form.value;
+
     try {
-      const response = await firstValueFrom(this.authService.login({ email: this.email, password: this.password }));
+      const response = await firstValueFrom(
+        this.authService.login({ email: email!, password: password! })
+      );
       this.authService.saveToken(response.token);
       this.router.navigate(['/dashboard']);
     } catch {

@@ -1,38 +1,46 @@
 import { Component, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { FormsModule } from '@angular/forms';
-import { AuthService } from '../../services/auth.service';
 import { firstValueFrom } from 'rxjs';
+import { AuthService } from '../../services/auth.service';
 import { Header } from '../../shared/header/header';
 
 @Component({
   selector: 'app-register',
-  imports: [FormsModule, RouterLink, Header],
+  imports: [ReactiveFormsModule, RouterLink, Header],
   templateUrl: './register.html',
   styleUrl: './register.scss',
 })
 export class Register {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
-  fullName = '';
-  email = '';
-  password = '';
+
+  form = new FormGroup({
+    fullName: new FormControl('', Validators.required),
+    email: new FormControl('', [Validators.required, Validators.email]),
+    password: new FormControl('', [Validators.required, Validators.minLength(6)]),
+  });
+
   loading = signal(false);
   error = signal('');
 
   async onRegister(): Promise<void> {
+    if (this.form.invalid) return;
     this.loading.set(true);
     this.error.set('');
 
+    const { fullName, email, password } = this.form.value;
+
     try {
-      const response = await firstValueFrom(this.authService.register({ fullName: this.fullName, email: this.email, password: this.password }));
+      const response = await firstValueFrom(
+        this.authService.register({ fullName: fullName!, email: email!, password: password! })
+      );
       this.authService.saveToken(response.token);
       this.router.navigate(['/dashboard']);
     } catch {
-      this.error.set('Email sau parolă incorecte.');
+      this.error.set('A apărut o eroare la înregistrare.');
     } finally {
       this.loading.set(false);
     }
   }
-
 }

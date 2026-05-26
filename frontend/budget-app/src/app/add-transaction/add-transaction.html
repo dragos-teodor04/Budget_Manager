@@ -49,7 +49,7 @@
 
       <div class="form-actions">
         <button type="button" class="btn-cancel" (click)="close()">Anulează</button>
-        <button type="submit" class="btn-submit" [disabled]="form.invalid || loading()">
+        <button type="submit" class="btn-submit" [disabled]="form.invalid || loading() || !balanceLoaded()">
           @if (loading()) { Se salvează... } @else { {{ submitLabel() }} }
         </button>
       </div>

@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 import { TransactionModalService } from '../services/transaction-modal.service';
 import { TransactionService } from '../services/transaction.service';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -11,32 +12,66 @@ import { CategoryLabelPipe } from '../pipes/category-label.pipe';
   templateUrl: './add-transaction.html',
   styleUrl: './add-transaction.scss',
 })
-export class AddTransaction implements OnInit{
+export class AddTransaction implements OnInit {
   private modalService = inject(TransactionModalService);
   private transactionService = inject(TransactionService);
+
   loading = signal(false);
   error = signal<string | null>(null);
   editingTransaction = this.modalService.editingTransaction;
-title = computed(() => this.editingTransaction() ? 'Editează tranzacția' : 'Adaugă tranzacție');
-submitLabel = computed(() => this.editingTransaction() ? 'Salvează' : 'Adaugă');
+
+  title = computed(() => this.editingTransaction() ? 'Editează tranzacția' : 'Adaugă tranzacție');
+  submitLabel = computed(() => this.editingTransaction() ? 'Salvează' : 'Adaugă');
+
+  protected currentBalance = signal(0);
+  protected balanceLoaded = signal(false);
+
   form = new FormGroup({
-    amount: new FormControl<number| null>(null, [Validators.required, Validators.min(0.01)]),
+    amount: new FormControl<number | null>(null, [Validators.required, Validators.min(0.01)]),
     type: new FormControl<TransactionType | null>(null, Validators.required),
     category: new FormControl<TransactionCategory | null>(null, Validators.required),
     description: new FormControl(''),
     transactionDate: new FormControl(new Date().toISOString().split('T')[0], Validators.required),
   });
 
-  ngOnInit() {
+  async ngOnInit(): Promise<void> {
     const tx = this.editingTransaction();
-    if(tx){
-      this.form.patchValue(tx)
+    if (tx) this.form.patchValue(tx);
+    await this.loadBalance();
+  }
+
+  private async loadBalance(): Promise<void> {
+    const today = new Date().toISOString().split('T')[0];
+    try {
+      const data = await firstValueFrom(
+        this.transactionService.getFiltered('2000-01-01', today)
+      );
+      const income = data.filter(t => t.type === 'INCOME').reduce((s, t) => s + t.amount, 0);
+      const expenses = data.filter(t => t.type === 'EXPENSE').reduce((s, t) => s + t.amount, 0);
+      this.currentBalance.set(income - expenses);
+    } finally {
+      this.balanceLoaded.set(true);
     }
   }
-  submit(){
-    if(this.form.invalid) return;
-    const body = this.form.value as TransactionRequest;
+
+  submit(): void {
+    if (this.form.invalid) return;
+
+    const { type, amount } = this.form.value;
     const editing = this.editingTransaction();
+
+    if (type === 'EXPENSE') {
+      const available = editing?.type === 'EXPENSE'
+        ? this.currentBalance() + editing.amount
+        : this.currentBalance();
+
+      if ((amount ?? 0) > available) {
+        this.error.set(`Sold insuficient. Soldul disponibil este ${available.toFixed(2)} RON.`);
+        return;
+      }
+    }
+
+    const body = this.form.value as TransactionRequest;
     this.loading.set(true);
     this.error.set(null);
 
@@ -52,17 +87,15 @@ submitLabel = computed(() => this.editingTransaction() ? 'Salvează' : 'Adaugă'
       },
       error: () => {
         this.loading.set(false);
-        this.error.set('A aparut o eroare.')
+        this.error.set('A apărut o eroare.');
       }
     });
   }
 
-  close(){
+  close(): void {
     this.modalService.close();
   }
 
   readonly types: TransactionType[] = ['INCOME', 'EXPENSE'];
   readonly categories: TransactionCategory[] = ['FOOD', 'TRANSPORT', 'HOUSING', 'SHOPPING', 'UTILITIES', 'ENTERTAINMENT', 'HEALTH', 'EDUCATION', 'SALARY', 'OTHER'];
-
-
 }

@@ -1,10 +1,19 @@
 <div class="register-container">
   <app-header/>
   <h2>Înregistrare</h2>
-  <form (ngSubmit)="onRegister()">
-    <input type="text" placeholder="Nume Complet" [(ngModel)]="fullName" name="fullName"/>
-    <input type="email" placeholder="Email" [(ngModel)]="email" name="email" />
-    <input type="password" placeholder="Password" [(ngModel)]="password" name="password" />
+  <form [formGroup]="form" (ngSubmit)="onRegister()">
+    <input type="text" placeholder="Nume Complet" formControlName="fullName" />
+    @if (form.get('fullName')?.dirty && form.get('fullName')?.hasError('required')) {
+      <p class="field-error">Numele este obligatoriu.</p>
+    }
+    <input type="email" placeholder="Email" formControlName="email" />
+    @if (form.get('email')?.dirty && form.get('email')?.hasError('email')) {
+      <p class="field-error">Emailul nu este valid.</p>
+    }
+    <input type="password" placeholder="Parolă" formControlName="password" />
+    @if (form.get('password')?.dirty && form.get('password')?.hasError('minlength')) {
+      <p class="field-error">Parola trebuie să aibă minim 6 caractere.</p>
+    }
     <button type="submit" [disabled]="loading()">
       {{ loading() ? 'Se încarcă...' : 'Register' }}
     </button>

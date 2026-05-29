@@ -2,7 +2,7 @@ import { Component, computed, effect, HostListener, inject, OnInit, signal } fro
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { TransactionResponse } from '../models/transaction.model';
+import { TransactionResponse, TransactionType, TransactionCategory } from '../models/transaction.model';
 import { TransactionService } from '../services/transaction.service';
 import { TransactionModalService } from '../services/transaction-modal.service';
 import { Sidebar } from "../shared/sidebar/sidebar";
@@ -27,8 +27,16 @@ export class Transactions implements OnInit {
     });
   }
 
-  startDate = this.firstDayOfMonth();
-  endDate = this.lastDayOfMonth();
+  startDate = signal(this.firstDayOfMonth());
+  endDate = signal(this.lastDayOfMonth());
+
+  selectedType = signal<TransactionType | ''>('');
+  selectedCategory = signal<TransactionCategory | ''>('');
+
+  readonly categories: TransactionCategory[] = [
+    'FOOD', 'TRANSPORT', 'HOUSING', 'SHOPPING', 'UTILITIES',
+    'ENTERTAINMENT', 'HEALTH', 'EDUCATION', 'SALARY', 'OTHER'
+  ];
 
   readonly pageSize = 10;
   transactions = signal<TransactionResponse[]>([]);
@@ -55,7 +63,9 @@ export class Transactions implements OnInit {
     this.loading.set(true);
     this.error.set('');
     try {
-      const data = await firstValueFrom(this.service.getFiltered(this.startDate, this.endDate));
+      const type = this.selectedType() || undefined;
+      const category = this.selectedCategory() || undefined;
+      const data = await firstValueFrom(this.service.getFiltered(this.startDate(), this.endDate(), type, category));
       this.transactions.set(data);
       this.currentPage.set(0);
     } catch {
@@ -69,8 +79,14 @@ export class Transactions implements OnInit {
     this.loadTransactions();
   }
 
+  resetFilters(): void {
+    this.selectedType.set('');
+    this.selectedCategory.set('');
+    this.loadTransactions();
+  }
+
   async downloadCsv(): Promise<void> {
-    const blob = await firstValueFrom(this.service.exportCsv(this.startDate, this.endDate));
+    const blob = await firstValueFrom(this.service.exportCsv(this.startDate(), this.endDate()));
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

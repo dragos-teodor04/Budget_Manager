@@ -10,14 +10,46 @@
       </div>
 
       <div class="toolbar">
-        <span class="toolbar-label">Perioada</span>
-        <input type="date" [(ngModel)]="startDate" />
-        <span class="toolbar-sep">—</span>
-        <input type="date" [(ngModel)]="endDate" />
-        <div class="toolbar-actions">
-          <button class="btn btn-primary" (click)="applyFilter()">Aplica filtru</button>
-          <button class="btn btn-outline" (click)="downloadCsv()">&#8595; Export CSV</button>
+
+        <div class="toolbar-row">
+          <div class="filter-field">
+            <label class="field-label" for="startDate">Perioada</label>
+            <div class="date-range">
+              <input id="startDate" type="date" [ngModel]="startDate()" (ngModelChange)="startDate.set($event)" />
+              <span class="toolbar-sep">—</span>
+              <input id="endDate" type="date" [ngModel]="endDate()" (ngModelChange)="endDate.set($event)" />
+            </div>
+          </div>
+
+          <div class="toolbar-actions">
+            <button class="btn btn-primary" (click)="applyFilter()">Aplica filtru</button>
+            <button class="btn btn-outline" (click)="downloadCsv()">&#8595; Export CSV</button>
+          </div>
         </div>
+
+        <div class="toolbar-row">
+          <div class="filter-field">
+            <label class="field-label" for="filterType">Tip</label>
+            <select id="filterType" [ngModel]="selectedType()" (ngModelChange)="selectedType.set($event)">
+              <option value="">Toate</option>
+              <option value="INCOME">Venit</option>
+              <option value="EXPENSE">Cheltuială</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label class="field-label" for="filterCategory">Categorie</label>
+            <select id="filterCategory" [ngModel]="selectedCategory()" (ngModelChange)="selectedCategory.set($event)">
+              <option value="">Toate</option>
+              @for (c of categories; track c) {
+                <option [value]="c">{{ c | categoryLabel }}</option>
+              }
+            </select>
+          </div>
+
+          <button class="btn btn-outline btn-reset" (click)="resetFilters()">Resetează</button>
+        </div>
+
       </div>
 
       @if (loading()) {

@@ -55,23 +55,42 @@ $expense-bg:  #fef2f2;
 // ── Toolbar ────────────────────────────────────────────────
 .toolbar {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 1rem;
   background: $surface;
   border: 1px solid $border;
   border-radius: 12px;
-  padding: 0.875rem 1.25rem;
+  padding: 1.125rem 1.25rem;
   margin-bottom: 1.5rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
-.toolbar-label {
-  font-size: 0.8rem;
+.toolbar-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+// ── Filter field (label deasupra controlului) ──────────────
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.field-label {
+  font-size: 0.7rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   color: $text-muted;
+}
+
+.date-range {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .toolbar-sep {
@@ -94,6 +113,25 @@ input[type="date"] {
   border-radius: 8px;
   padding: 0.4rem 0.75rem;
   outline: none;
+  transition: border-color 0.15s, background 0.15s;
+
+  &:focus {
+    border-color: $navy;
+    background: $surface;
+  }
+}
+
+select {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
+  color: $text;
+  background: $bg;
+  border: 1px solid $border;
+  border-radius: 8px;
+  padding: 0.4rem 0.75rem;
+  min-width: 160px;
+  outline: none;
+  cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
 
   &:focus {

@@ -1,6 +1,7 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-const FMT = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'long', year: 'numeric' });
+const FMT = new Intl.DateTimeFormat('ro-RO', 
+  { day: 'numeric', month: 'long', year: 'numeric' });
 
 @Pipe({ name: 'roDate', standalone: true })
 export class RoDatePipe implements PipeTransform {

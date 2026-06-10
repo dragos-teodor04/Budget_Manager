@@ -1,5 +1,4 @@
-HELP.md
-CLAUDE.md
+HELP.mdS
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/

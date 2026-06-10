@@ -1,20 +1,23 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { TransactionModalService } from '../services/transaction-modal.service';
 import { TransactionService } from '../services/transaction.service';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TransactionRequest, TransactionType, TransactionCategory } from '../models/transaction.model';
 import { CategoryLabelPipe } from '../pipes/category-label.pipe';
+import { today } from '../utils/date.utils';
 
 @Component({
   selector: 'app-add-transaction',
-  imports: [ReactiveFormsModule, CategoryLabelPipe],
+  imports: [ReactiveFormsModule, CategoryLabelPipe, CurrencyPipe],
   templateUrl: './add-transaction.html',
   styleUrl: './add-transaction.scss',
 })
 export class AddTransaction implements OnInit {
   private modalService = inject(TransactionModalService);
   private transactionService = inject(TransactionService);
+  private currencyPipe = inject(CurrencyPipe);
 
   loading = signal(false);
   error = signal<string | null>(null);
@@ -31,7 +34,7 @@ export class AddTransaction implements OnInit {
     type: new FormControl<TransactionType | null>(null, Validators.required),
     category: new FormControl<TransactionCategory | null>(null, Validators.required),
     description: new FormControl(''),
-    transactionDate: new FormControl(new Date().toISOString().split('T')[0], Validators.required),
+    transactionDate: new FormControl(today(), Validators.required),
   });
 
   async ngOnInit(): Promise<void> {
@@ -41,10 +44,9 @@ export class AddTransaction implements OnInit {
   }
 
   private async loadBalance(): Promise<void> {
-    const today = new Date().toISOString().split('T')[0];
     try {
       const data = await firstValueFrom(
-        this.transactionService.getFiltered('2000-01-01', today)
+        this.transactionService.getFiltered('2000-01-01', today())
       );
       const income = data.filter(t => t.type === 'INCOME').reduce((s, t) => s + t.amount, 0);
       const expenses = data.filter(t => t.type === 'EXPENSE').reduce((s, t) => s + t.amount, 0);
@@ -61,12 +63,15 @@ export class AddTransaction implements OnInit {
     const editing = this.editingTransaction();
 
     if (type === 'EXPENSE') {
-      const available = editing?.type === 'EXPENSE'
-        ? this.currentBalance() + editing.amount
-        : this.currentBalance();
+      let available = this.currentBalance();
+      if (editing) {
+        available = editing.type === 'INCOME'
+          ? available - editing.amount
+          : available + editing.amount;
+      }
 
-      if ((amount ?? 0) > available) {
-        this.error.set(`Sold insuficient. Soldul disponibil este ${available.toFixed(2)} RON.`);
+      if (amount !> available) {
+        this.error.set(`Sold insuficient. Soldul disponibil este ${this.currencyPipe.transform(available, 'RON', 'code', '1.2-2')}.`);
         return;
       }
     }

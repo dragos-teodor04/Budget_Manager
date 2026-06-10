@@ -88,7 +88,7 @@
                   <td class="col-amount"
                       [class.income]="t.type === 'INCOME'"
                       [class.expense]="t.type === 'EXPENSE'">
-                    {{ t.type === 'INCOME' ? '+' : '-' }}{{ t.amount | number:'1.2-2' }}<span class="unit">RON</span>
+                    {{ t.type === 'INCOME' ? '+' : '-' }}{{ t.amount | currency:'RON':'code':'1.2-2' }}
                   </td>
                   <td class="col-desc">{{ t.description || '—' }}</td>
                   <td class="col-actions">

@@ -1,5 +1,5 @@
-import { Component, computed, effect, HostListener, inject, OnInit, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+ import { Component, computed, effect, HostListener, inject, OnInit, signal } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { TransactionResponse, TransactionType, TransactionCategory } from '../models/transaction.model';
@@ -8,10 +8,11 @@ import { TransactionModalService } from '../services/transaction-modal.service';
 import { Sidebar } from "../shared/sidebar/sidebar";
 import { CategoryLabelPipe } from '../pipes/category-label.pipe';
 import { RoDatePipe } from '../pipes/ro-date.pipe';
+import { firstDayOfMonth, lastDayOfMonth } from '../utils/date.utils';
 
 @Component({
   selector: 'app-transactions',
-  imports: [FormsModule, Sidebar, DecimalPipe, CategoryLabelPipe, RoDatePipe],
+  imports: [FormsModule, Sidebar, CurrencyPipe, CategoryLabelPipe, RoDatePipe],
   templateUrl: './transactions.html',
   styleUrl: './transactions.scss',
 })
@@ -19,16 +20,18 @@ export class Transactions implements OnInit {
   private readonly service = inject(TransactionService);
   protected readonly modalService = inject(TransactionModalService);
 
+  private readonly initialSavedAt = this.modalService.savedAt();
+
   constructor() {
     effect(() => {
-      if (this.modalService.savedAt() > 0) {
+      if (this.modalService.savedAt() > this.initialSavedAt) {
         this.loadTransactions();
       }
     });
   }
 
-  startDate = signal(this.firstDayOfMonth());
-  endDate = signal(this.lastDayOfMonth());
+  startDate = signal(firstDayOfMonth());
+  endDate = signal(lastDayOfMonth());
 
   selectedType = signal<TransactionType | ''>('');
   selectedCategory = signal<TransactionCategory | ''>('');
@@ -60,6 +63,10 @@ export class Transactions implements OnInit {
   }
 
   async loadTransactions(): Promise<void> {
+    if (this.startDate() > this.endDate()) {
+      this.error.set('Data de început nu poate fi după data de sfârșit.');
+      return;
+    }
     this.loading.set(true);
     this.error.set('');
     try {
@@ -86,13 +93,17 @@ export class Transactions implements OnInit {
   }
 
   async downloadCsv(): Promise<void> {
-    const blob = await firstValueFrom(this.service.exportCsv(this.startDate(), this.endDate()));
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'transactions.csv';
-    a.click();
-    URL.revokeObjectURL(url);
+    try {
+      const blob = await firstValueFrom(this.service.exportCsv(this.startDate(), this.endDate()));
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'transactions.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      this.error.set('Eroare la exportul CSV.');
+    }
   }
 
   @HostListener('document:click')
@@ -139,16 +150,4 @@ export class Transactions implements OnInit {
     if (this.currentPage() < this.totalPages() - 1) this.currentPage.update(p => p + 1);
   }
 
-  private firstDayOfMonth(): string {
-    const d = new Date();
-    d.setDate(1);
-    return d.toISOString().split('T')[0];
-  }
-
-  private lastDayOfMonth(): string {
-    const d = new Date();
-    d.setMonth(d.getMonth() + 1);
-    d.setDate(0);
-    return d.toISOString().split('T')[0];
-  }
 }

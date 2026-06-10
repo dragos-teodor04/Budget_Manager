@@ -4,6 +4,8 @@ import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 
+let redirecting = false;
+
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const router = inject(Router);
@@ -17,9 +19,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return handled.pipe(
     catchError((err: HttpErrorResponse) => {
-      if (err.status === 401 && !isAuthRequest) {
+      if (err.status === 401 && !isAuthRequest && !redirecting) {
+        redirecting = true;
         authService.logout();
-        router.navigate(['/login']);
+        router.navigate(['/login']).then(() => { redirecting = false; });
       }
       return throwError(() => err);
     })

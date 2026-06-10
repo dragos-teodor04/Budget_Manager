@@ -1,6 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-const LABELS: Record<string, string> = {
+export const LABELS: Record<string, string> = {
   FOOD: 'Mâncare',
   TRANSPORT: 'Transport',
   HOUSING: 'Locuință',

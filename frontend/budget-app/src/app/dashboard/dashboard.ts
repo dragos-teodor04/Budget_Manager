@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { firstValueFrom } from 'rxjs';
 import { BaseChartDirective } from 'ng2-charts';
 import { ChartData, ChartOptions } from 'chart.js';
@@ -7,12 +7,13 @@ import { TransactionResponse } from '../models/transaction.model';
 import { TransactionService } from '../services/transaction.service';
 import { TransactionModalService } from '../services/transaction-modal.service';
 import { Sidebar } from '../shared/sidebar/sidebar';
-import { CategoryLabelPipe } from '../pipes/category-label.pipe';
+import { CategoryLabelPipe, LABELS } from '../pipes/category-label.pipe';
 import { RoDatePipe } from '../pipes/ro-date.pipe';
+import { today, firstDayOfMonth, lastDayOfMonth } from '../utils/date.utils';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [Sidebar, BaseChartDirective, DecimalPipe, CategoryLabelPipe, RoDatePipe],
+  imports: [Sidebar, BaseChartDirective, CurrencyPipe, CategoryLabelPipe, RoDatePipe],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
@@ -20,14 +21,16 @@ export class Dashboard implements OnInit {
   private readonly service = inject(TransactionService);
   private readonly modalService = inject(TransactionModalService);
 
+  private readonly initialSavedAt = this.modalService.savedAt();
+
   protected readonly Object = Object;
 
   transactions = signal<TransactionResponse[]>([]);
   loading = signal(false);
 
   monthlyTransactions = computed(() => {
-    const start = this.firstDayOfMonth();
-    const end = this.lastDayOfMonth();
+    const start = firstDayOfMonth();
+    const end = lastDayOfMonth();
     return this.transactions().filter(t =>
       t.transactionDate >= start && t.transactionDate <= end
     );
@@ -35,8 +38,10 @@ export class Dashboard implements OnInit {
 
   balance = computed(() => {
     const all = this.transactions();
-    const income = all.filter(t => t.type === 'INCOME').reduce((s, t) => s + t.amount, 0);
-    const expenses = all.filter(t => t.type === 'EXPENSE').reduce((s, t) => s + t.amount, 0);
+    const income = all.filter(t => t.type === 'INCOME')
+    .reduce((s, t) => s + t.amount, 0);
+    const expenses = all.filter(t => t.type === 'EXPENSE')
+    .reduce((s, t) => s + t.amount, 0);
     return income - expenses;
   });
 
@@ -55,10 +60,10 @@ export class Dashboard implements OnInit {
     return map;
   });
 
-  recentTransactions = computed(() => this.monthlyTransactions().slice(0, 5));
+  recentTransactions = computed(() => this.transactions().slice(0, 5));
 
   doughnutData = computed<ChartData<'doughnut'>>(() => ({
-    labels: Object.keys(this.expenseByCategory()),
+    labels: Object.keys(this.expenseByCategory()).map(k => LABELS[k] ?? k),
     datasets: [{ data: Object.values(this.expenseByCategory()), borderWidth: 1 }],
   }));
 
@@ -73,7 +78,7 @@ export class Dashboard implements OnInit {
 
   constructor() {
     effect(() => {
-      if (this.modalService.savedAt() > 0) {
+      if (this.modalService.savedAt() > this.initialSavedAt) {
         this.load();
       }
     });
@@ -86,26 +91,12 @@ export class Dashboard implements OnInit {
   private async load(): Promise<void> {
     this.loading.set(true);
     try {
-      const today = new Date().toISOString().split('T')[0];
       const data = await firstValueFrom(
-        this.service.getFiltered('2000-01-01', today)
+        this.service.getFiltered('2000-01-01', today())
       );
       this.transactions.set(data);
     } finally {
       this.loading.set(false);
     }
-  }
-
-  private firstDayOfMonth(): string {
-    const d = new Date();
-    d.setDate(1);
-    return d.toISOString().split('T')[0];
-  }
-
-  private lastDayOfMonth(): string {
-    const d = new Date();
-    d.setMonth(d.getMonth() + 1);
-    d.setDate(0);
-    return d.toISOString().split('T')[0];
   }
 }

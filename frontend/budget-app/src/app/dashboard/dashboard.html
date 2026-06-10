@@ -13,16 +13,16 @@
         <div class="kpi-card">
           <span class="kpi-label">Balanță Curentă</span>
           <span class="kpi-value" [class.positive]="balance() > 0" [class.negative]="balance() < 0">
-            {{ balance() | number:'1.2-2' }}<span class="unit">RON</span>
+            {{ balance() | currency:'RON':'code':'1.2-2' }}
           </span>
         </div>
         <div class="kpi-card">
           <span class="kpi-label">Venituri {{ monthTitle }}</span>
-          <span class="kpi-value income">{{ income() | number:'1.2-2' }}<span class="unit">RON</span></span>
+          <span class="kpi-value income">{{ income() | currency:'RON':'code':'1.2-2' }}</span>
         </div>
         <div class="kpi-card">
           <span class="kpi-label">Cheltuieli {{ monthTitle }}</span>
-          <span class="kpi-value expense">{{ expenses() | number:'1.2-2' }}<span class="unit">RON</span></span>
+          <span class="kpi-value expense">{{ expenses() | currency:'RON':'code':'1.2-2' }}</span>
         </div>
       </div>
 
@@ -54,7 +54,7 @@
               <span class="recent-amount"
                     [class.income]="t.type === 'INCOME'"
                     [class.expense]="t.type === 'EXPENSE'">
-                {{ t.type === 'INCOME' ? '+' : '-' }}{{ t.amount | number:'1.2-2' }}<span class="unit">RON</span>
+                {{ t.type === 'INCOME' ? '+' : '-' }}{{ t.amount | currency:'RON':'code':'1.2-2' }}
               </span>
             </div>
           } @empty {

@@ -84,7 +84,8 @@ public class TransactionService {
     }
 
     public byte[] exportToCsv(Integer userId, LocalDate startDate, LocalDate endDate) {
-        List<Transaction> transactions = transactionRepository.findByFilter(userId, startDate, endDate, null, null);
+        List<Transaction> transactions =
+                transactionRepository.findByFilter(userId, startDate, endDate, null, null);
 
         StringBuilder sb = new StringBuilder("Data,Tip,Categorie,Suma,Descriere\n");
         for (Transaction t : transactions) {
